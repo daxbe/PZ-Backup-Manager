@@ -139,4 +139,4 @@ Il workflow GitHub Actions incluso esegue i test su Windows e Ubuntu con Python 
 
 ## Licenza e affiliazione
 
-Lo strumento non è affiliato o approvato da The Indie Stone o Valve. L’artwork survival fornito è utilizzato nell’icona del programma e nella favicon, mentre il titolo dell’interfaccia rimane testuale. Il codice è distribuito con [licenza MIT](LICENSE), Copyright (c) 2026 Daniele Besi. Consulta [le note sulle licenze di terze parti](THIRD_PARTY_NOTICES.md).
+Lo strumento non è affiliato o approvato da The Indie Stone o Valve. L’artwork survival fornito è utilizzato nell’icona del programma e nella favicon, mentre il titolo dell’interfaccia rimane testuale. Il codice è distribuito con [licenza MIT](LICENSE), Copyright (c) 2026 daxbe. Consulta [le note sulle licenze di terze parti](THIRD_PARTY_NOTICES.md).
