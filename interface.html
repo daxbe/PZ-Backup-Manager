@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="__LANG__"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PZ Backup Manager</title><link rel="icon" type="image/png" href="/logo.png">
+<style>
+:root{color-scheme:dark;--bg:#11161a;--panel:#1b2228;--line:#36434b;--muted:#a9bac2;--text:#eef3f3;--green:#99ce9a;--red:#f5a2a2;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:1280px;margin:auto;padding:28px 30px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}h1{font-size:clamp(23px,3vw,34px);margin:0 0 4px;letter-spacing:-.7px}h2{font-size:19px;margin:0}p{margin:0}.muted{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0;display:flex;flex-direction:column;overflow:hidden}.panel-head{padding:18px 18px 13px;display:grid;gap:6px;border-bottom:1px solid var(--line)}.path{font:12px ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted)}.list{padding:9px;min-height:180px;height:340px;overflow:auto;flex:1}.entry{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:12px;margin:2px 0;color:var(--text);border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.entry:hover{background:#26343a}.entry.selected{border-color:var(--green);background:#243b32}.entry strong{display:block;font-size:16px}.entry small{color:var(--muted);display:block;margin-top:5px}.actions{padding:12px;display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line)}button{font:inherit;font-weight:650;cursor:pointer;min-height:46px;color:var(--text);background:#29343c;border:1px solid var(--line);border-radius:8px;padding:10px 15px}button:hover:not(:disabled){filter:brightness(1.15)}button:focus-visible{outline:2px solid #fff;outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}.primary{color:#12241a;background:var(--green);border-color:var(--green);flex:1}.danger{color:var(--red)}.notice{border-radius:9px;padding:12px 15px;color:#f5dbad;background:#302a22;border:1px solid #665538;margin-bottom:15px}.status{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-top:18px;background:var(--panel);display:grid;gap:9px}.status-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}progress{width:100%;height:13px;accent-color:var(--green)}#message.error{color:var(--red)}#message.ok{color:var(--green)}.empty{padding:22px;color:var(--muted)}dialog{width:min(560px,90vw);border:1px solid #52616a;border-radius:12px;background:var(--panel);padding:24px;color:var(--text)}dialog::backdrop{background:#000a}dialog p{margin:13px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}footer{margin-top:14px;color:var(--muted);font-size:13px}@media(max-width:800px){main{padding:18px}header{align-items:flex-start;flex-wrap:wrap}.grid{grid-template-columns:1fr 1fr;gap:10px}.panel-head{padding:12px}.list{height:250px}.actions{padding:9px}button{padding:9px 10px}.entry{padding:10px}}@media(max-width:580px){.grid{grid-template-columns:1fr}.list{height:220px}}
+
+details.safety-panel{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+details.safety-panel>summary{cursor:pointer;padding:15px 18px;font-weight:650;font-size:18px;min-height:52px;color:var(--text);user-select:none}
+details.safety-panel>summary:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+details.safety-panel>summary:hover{background:#26343a}
+details.safety-panel[open]>summary{border-bottom:1px solid var(--line)}
+#safetyBackups{height:auto;min-height:0;max-height:300px;overflow:auto}
+.destructive-confirm{background:#a83b3b;color:white;border-color:#c25b5b;flex:1}
+
+/* Both main lists retain a fixed height rather than following their content. */
+.grid{--list-height:340px}
+.grid>.panel>.list{flex:0 0 var(--list-height);height:var(--list-height);min-height:0;max-height:var(--list-height);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+.grid>.panel>.actions{margin-top:auto}
+.rename-label{display:block;color:var(--text);font-size:14px;font-weight:600;margin:12px 0 7px}
+.rename-input{display:block;width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:10px 12px}
+.rename-input:focus{outline:2px solid var(--green);outline-offset:1px}
+#renameOriginal{overflow-wrap:anywhere}
+@media(max-width:800px){.grid{--list-height:250px}}
+@media(max-width:580px){.grid{--list-height:220px}}
+
+
+.settings-field{display:grid;gap:6px;margin:12px 0}
+.settings-field label{font-size:14px;font-weight:650}
+.settings-field select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px}
+.settings-note{color:var(--muted);font-size:14px;line-height:1.45}
+#settingsError{color:var(--red);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#settingsDialog{max-height:90vh;overflow:auto}
+</style></head>
+<body><main>
+<header><div><h1>PZ Backup Manager</h1><p class="muted"><span data-en="Windows · SteamOS · Linux · Sandbox saves">Windows · SteamOS · Linux · Salvataggi Sandbox</span> · <span id="version"></span></p></div><div class="toolbar"><button id="settings" data-en="Settings">Impostazioni</button><button id="refresh" data-en="Refresh">Aggiorna</button><button id="quit" data-en="Close manager">Chiudi gestore</button></div></header>
+<div class="notice" id="warning" role="status"></div>
+<div class="grid">
+<section class="panel"><div class="panel-head"><h2><span data-en="Available saves">Partite disponibili</span> <span id="saveCount" class="muted"></span></h2><p class="path" id="savePath"></p></div><div class="list" id="saves" role="group" aria-label="Available saves"></div><div class="actions"><button id="backup" class="primary" data-en="Create backup" disabled>Crea backup</button></div></section>
+<section class="panel"><div class="panel-head"><h2><span data-en="Available backups">Backup disponibili</span> <span id="backupCount" class="muted"></span></h2><p class="path" id="backupPath"></p></div><div class="list" id="backups" role="group" aria-label="Available backups"></div><div class="actions"><button id="restore" class="primary" data-en="Restore" disabled>Ripristina</button><button id="rename" data-en="Rename" disabled>Rinomina</button><button id="delete" class="danger" data-en="Delete" disabled>Elimina</button></div></section>
+</div>
+<section class="status" aria-live="polite"><div class="status-top"><strong id="phase" data-en="Ready">Pronto</strong><span id="free" class="muted"></span></div><progress id="progress" max="100" value="0"></progress><p id="message" class="muted" data-en="Select a save or a backup.">Seleziona una partita o un backup.</p></section>
+<footer data-en="Each backup is independent. The manager automatically saves the current save before restoring.">Ogni backup è una copia indipendente. Il gestore conserva automaticamente la partita corrente prima del ripristino.</footer>
+<details class="safety-panel" id="safetySection"><summary><span data-en="Safety backups">Backup di sicurezza</span> <span id="safetyCount" class="muted">(0)</span></summary>
+<div class="list" id="safetyBackups" role="group" aria-label="Safety backups"></div>
+<div class="actions"><button id="safetyRestore" class="primary" data-en="Restore" disabled>Ripristina</button><button id="safetyDelete" class="danger" data-en="Delete" disabled>Elimina</button><button id="safetyDeleteAll" class="danger" data-en="Delete all" disabled>Elimina tutti</button></div></details>
+<dialog id="confirm"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="dialog-actions"><button id="cancel" data-en="Cancel">Annulla</button><button class="primary" id="accept">Conferma</button></div></dialog>
+<dialog id="renameDialog"><form id="renameForm"><h2 data-en="Rename backup">Rinomina backup</h2><p id="renameOriginal" class="muted"></p><label class="rename-label" for="renameInput" data-en="New backup name">Nuovo nome del backup</label><input id="renameInput" class="rename-input" type="text" maxlength="120" required autocomplete="off"><div class="dialog-actions"><button type="button" id="renameCancel" data-en="Cancel">Annulla</button><button type="submit" class="primary" id="renameAccept" data-en="Save name">Salva nome</button></div></form></dialog>
+<dialog id="settingsDialog"><form id="settingsForm"><h2 data-en="Settings">Impostazioni</h2>
+<div class="settings-field"><label for="language" data-en="Language">Lingua</label><select id="language"><option value="it">Italiano</option><option value="en">English</option></select></div>
+<div class="settings-field"><label for="savesInput" data-en="Sandbox saves folder">Cartella partite Sandbox</label><input class="rename-input" id="savesInput" required spellcheck="false" autocomplete="off"></div>
+<div class="settings-field"><label for="backupInput" data-en="Backup folder">Cartella dei backup</label><input class="rename-input" id="backupInput" required spellcheck="false" autocomplete="off"></div>
+<p class="settings-note" data-en="Use absolute folder paths. Changing the backup folder does not move or delete existing backups. Select a previous folder again to access its backups.">Usa percorsi assoluti. Cambiare la cartella dei backup non sposta né elimina i backup esistenti. Seleziona nuovamente una cartella precedente per accedere ai suoi backup.</p>
+<p id="settingsError" role="alert"></p>
+<div class="dialog-actions"><button type="button" id="defaults" data-en="Default paths">Percorsi predefiniti</button><button type="button" id="settingsCancel" data-en="Cancel">Annulla</button><button type="submit" class="primary" id="settingsApply" data-en="Save">Salva</button></div></form></dialog>
+</main>
+<script>
+const token="__TOKEN__";const $=id=>document.getElementById(id);
+let lang="__LANG__",data={saves:[],backups:[]},settingsData=null,currentVersion=false,busy=false,submitting=false,closed=false,lastSeq=0,pending=null,renameTarget=null,selectedSave=null,selectedBackup=null,selectedSafety=null;
+const t=(it,en)=>lang==="it"?it:en;
+const localeCode=()=>lang==="it"?"it-IT":"en-US";
+const staticElements=[...document.querySelectorAll("[data-en]")];
+for(const el of staticElements)el.dataset.it=el.textContent;
+function translate(){
+ document.documentElement.lang=lang;
+ for(const el of staticElements)el.textContent=t(el.dataset.it,el.dataset.en);
+ $("saves").setAttribute("aria-label",t("Partite disponibili","Available saves"));
+ $("backups").setAttribute("aria-label",t("Backup disponibili","Available backups"));
+ $("safetyBackups").setAttribute("aria-label",t("Backup di sicurezza","Safety backups"));
+}
+async function api(url,body){let opts={headers:{"X-Backup-Token":token}};if(body!==undefined){opts.method="POST";opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}let r=await fetch(url,opts),v=await r.json();if(!r.ok)throw Error(v.error||t("Errore di comunicazione","Communication error"));return v}
+function fmtBytes(n){if(n<1024)return n+" B";let k=Math.min(4,Math.floor(Math.log(n)/Math.log(1024)));return (n/1024**k).toLocaleString(localeCode(),{maximumFractionDigits:1})+" "+["B","KiB","MiB","GiB","TiB"][k]}
+function date(v){return new Date(v).toLocaleString(localeCode(),{dateStyle:"short",timeStyle:"medium"})}
+function message(v,error=false){$("message").textContent=v;$("message").className=error?"error":"ok"}
+function backupLabel(x){return typeof x.display_name==="string"&&x.display_name.trim()?x.display_name:x.name}
+function selectEntry(parent,item,key,selected,detail,onClick){let b=document.createElement("button");b.className="entry"+(selected===key?" selected":"");b.setAttribute("aria-pressed",selected===key);b.disabled=busy;b.onclick=onClick;let s=document.createElement("strong"),d=document.createElement("small");s.textContent=backupLabel(item);d.textContent=detail;b.append(s,d);parent.append(b)}
+function empty(parent,text){let p=document.createElement("p");p.className="empty";p.textContent=text;parent.append(p)}
+function render(){
+ const s=$("saves"),b=$("backups"),safety=$("safetyBackups"),manual=data.backups.filter(x=>x.kind!=="sicurezza"),automatic=data.backups.filter(x=>x.kind==="sicurezza"),scroll=[s.scrollTop,b.scrollTop,safety.scrollTop];
+ s.replaceChildren();b.replaceChildren();safety.replaceChildren();
+ if(!data.saves.some(x=>x.name===selectedSave))selectedSave=null;
+ if(!manual.some(x=>x.id===selectedBackup))selectedBackup=null;
+ if(!automatic.some(x=>x.id===selectedSafety))selectedSafety=null;
+ for(const x of data.saves)selectEntry(s,x,x.name,selectedSave,t("Modificata: ","Modified: ")+date(x.modified),()=>{selectedSave=x.name;render()});
+ for(const x of manual)selectEntry(b,x,x.id,selectedBackup,(backupLabel(x)!==x.name?t("Partita: ","Save: ")+x.name+" · ":"")+date(x.created)+" · "+fmtBytes(x.bytes),()=>{selectedBackup=x.id;render()});
+ for(const x of automatic)selectEntry(safety,x,x.id,selectedSafety,date(x.created)+" · "+fmtBytes(x.bytes),()=>{selectedSafety=x.id;render()});
+ if(!data.saves.length)empty(s,t("Nessuna partita Sandbox trovata.","No Sandbox saves found."));
+ if(!manual.length)empty(b,t("Non ci sono ancora backup manuali.","No manual backups yet."));
+ if(!automatic.length)empty(safety,t("Non ci sono ancora backup di sicurezza.","No safety backups yet."));
+ $("saveCount").textContent="("+data.saves.length+")";$("backupCount").textContent="("+manual.length+")";$("safetyCount").textContent="("+automatic.length+")";
+ const blocked=busy||!currentVersion;
+ $("backup").disabled=blocked||!selectedSave;
+ for(const id of ["restore","delete","rename"])$(id).disabled=blocked||!selectedBackup;
+ for(const id of ["safetyRestore","safetyDelete"])$(id).disabled=blocked||!selectedSafety;
+ $("safetyDeleteAll").disabled=blocked||!automatic.length;
+ $("quit").disabled=busy;$("refresh").disabled=busy;$("settings").disabled=busy;
+ [s,b,safety].forEach((list,i)=>{list.scrollTop=scroll[i]});
+}
+const warn=()=>t("Puoi creare o ripristinare un backup con Project Zomboid chiuso oppure dal menu principale. Non avviare una partita durante l’operazione.","Create or restore backups only with Project Zomboid closed or at its main menu. Do not start a session during the operation.");
+async function refresh(){try{const next=await api("/api/list");if(next.language!==lang){lang=next.language;translate()}data=next;currentVersion=data.version==="2.1.0";$("version").textContent=currentVersion?t("Versione ","Version ")+data.version:t("Motore incompatibile","Incompatible manager");$("warning").textContent=currentVersion?warn():t("Chiudi e riapri il gestore.","Close and reopen the manager.");$("free").textContent=t("Spazio libero: ","Free space: ")+fmtBytes(data.free);$("savePath").textContent=data.savesPath;$("backupPath").textContent=data.backupPath;render()}catch(e){currentVersion=false;render();message(e.message,true)}}
+function confirmAction(title,text,label,fn,destructive=false){pending=fn;$("confirmTitle").textContent=title;$("confirmText").textContent=text;$("accept").textContent=label;$("accept").className=destructive?"destructive-confirm":"primary";$("confirm").showModal()}
+$("cancel").onclick=()=>{$("confirm").close();pending=null};$("confirm").oncancel=()=>{pending=null};$("accept").onclick=()=>{const fn=pending;pending=null;$("confirm").close();if(fn)fn()};
+async function action(action,name,new_name){if(busy)return;busy=true;submitting=true;render();$("progress").removeAttribute("value");$("phase").textContent=t("Preparazione…","Preparing…");try{await api("/api/action",{action,name,new_name});message(t("Operazione in corso…","Operation in progress…"))}catch(e){busy=false;render();message(e.message,true);$("phase").textContent=t("Errore","Error");$("progress").value=0}finally{submitting=false}}
+$("backup").onclick=()=>{let name=selectedSave;if(name)confirmAction(t("Crea backup","Create backup"),t("Creare una copia completa di “","Create a full copy of “")+name+"”?\n"+warn(),t("Crea backup","Create backup"),()=>action("backup",name))};
+function confirmRestore(id){let x=data.backups.find(x=>x.id===id);if(x)confirmAction(t("Ripristina partita","Restore save"),t("Ripristinare “","Restore “")+backupLabel(x)+t("” dal ","” from ")+date(x.created)+"?\n"+t("Partita originale: ","Original save: ")+x.name+".\n"+t("La partita corrente, se presente, sarà salvata automaticamente in un nuovo backup di sicurezza e sostituita.","The current save, if present, will be backed up automatically and replaced.")+"\n"+warn(),t("Ripristina","Restore"),()=>action("restore",x.id))}
+function confirmDelete(id){let x=data.backups.find(x=>x.id===id);if(x)confirmAction(t("Elimina backup","Delete backup"),t("Eliminare definitivamente “","Permanently delete “")+backupLabel(x)+"” ("+date(x.created)+")?\n"+t("La partita originale non verrà modificata.","The original save will not be modified."),t("Elimina","Delete"),()=>action("delete",x.id),true)}
+$("restore").onclick=()=>confirmRestore(selectedBackup);$("delete").onclick=()=>confirmDelete(selectedBackup);
+$("rename").onclick=()=>{let x=data.backups.find(x=>x.id===selectedBackup&&x.kind==="manuale");if(!x||busy||!currentVersion)return;renameTarget=x.id;$("renameOriginal").textContent=t("Partita originale: ","Original save: ")+x.name;$("renameInput").value=backupLabel(x);$("renameInput").setCustomValidity("");$("renameDialog").showModal();$("renameInput").focus();$("renameInput").select()};
+$("renameInput").oninput=()=>$("renameInput").setCustomValidity("");$("renameCancel").onclick=()=>{$("renameDialog").close();renameTarget=null};$("renameDialog").oncancel=()=>{renameTarget=null};
+$("renameForm").onsubmit=e=>{e.preventDefault();const input=$("renameInput"),name=input.value.trim();if(!name){input.setCustomValidity(t("Inserisci un nome.","Enter a name."));input.reportValidity();return}if(!renameTarget||busy||!currentVersion)return;const id=renameTarget;renameTarget=null;$("renameDialog").close();action("rename",id,name)};
+$("safetyRestore").onclick=()=>confirmRestore(selectedSafety);$("safetyDelete").onclick=()=>confirmDelete(selectedSafety);
+$("safetyDeleteAll").onclick=()=>{let count=data.backups.filter(x=>x.kind==="sicurezza").length;if(!count||busy||!currentVersion)return;confirmAction(t("Elimina tutti i backup di sicurezza","Delete all safety backups"),t("Eliminare definitivamente tutti i backup di sicurezza? Attualmente presenti: ","Permanently delete all safety backups? Current count: ")+count+".\n"+t("L’operazione è irreversibile. I backup manuali e le partite originali non verranno modificati.","This cannot be undone. Manual backups and original saves will not be modified."),t("Elimina tutti","Delete all"),()=>action("delete_all_safety",null),true)};
+$("settings").onclick=async()=>{if(busy)return;try{settingsData=await api("/api/settings");$("language").value=settingsData.language;$("savesInput").value=settingsData.saves;$("backupInput").value=settingsData.backup;$("settingsError").textContent="";$("settingsDialog").showModal()}catch(e){message(e.message,true)}};
+$("defaults").onclick=()=>{if(settingsData){$("savesInput").value=settingsData.defaults.saves;$("backupInput").value=settingsData.defaults.backup}};
+$("settingsCancel").onclick=()=>$("settingsDialog").close();
+$("settingsForm").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;submitting=true;$("settingsApply").disabled=true;$("settingsCancel").disabled=true;$("settingsError").textContent="";render();try{await api("/api/settings",{language:$("language").value,saves:$("savesInput").value,backup:$("backupInput").value});lang=$("language").value;translate();selectedSave=selectedBackup=selectedSafety=null;$("settingsDialog").close();await refresh();$("phase").textContent=t("Pronto","Ready");$("progress").value=0;message(t("Impostazioni salvate.","Settings saved."))}catch(e){$("settingsError").textContent=e.message}finally{busy=false;submitting=false;$("settingsApply").disabled=false;$("settingsCancel").disabled=false;render()}};
+$("refresh").onclick=refresh;
+$("quit").onclick=()=>confirmAction(t("Chiudi gestore","Close manager"),t("Terminare il programma locale?","Stop the local manager?"),t("Chiudi","Close"),async()=>{try{await api("/api/quit",{});closed=true;busy=true;render();$("phase").textContent=t("Gestore chiuso","Manager closed");message(t("Puoi chiudere questa scheda.","You can close this tab."));$("progress").value=0}catch(e){message(e.message,true)}});
+async function poll(){if(closed)return;try{const j=await api("/api/status");if(j.running){if(!busy){busy=true;render()}$("phase").textContent=j.phase+(j.total?" · "+j.done+"/"+j.total+(["Eliminazione backup di sicurezza","Deleting safety backups"].includes(j.phase)?t(" backup"," backups"):t(" file"," files")):"");if(j.total)$("progress").value=100*j.done/j.total;else $("progress").removeAttribute("value")}else if(!submitting&&(j.seq!==lastSeq||busy)){lastSeq=j.seq;busy=false;$("phase").textContent=j.ok?t("Operazione completata","Operation completed"):t("Operazione non riuscita","Operation failed");$("progress").value=j.ok?100:0;message(j.message,!j.ok);await refresh()}}catch(e){if(!closed)message(t("Connessione al gestore interrotta. ","Connection to the manager lost. ")+e.message,true)}finally{if(!closed)setTimeout(poll,700)}}
+translate();$("warning").textContent=warn();refresh();poll();
+</script></body></html>
