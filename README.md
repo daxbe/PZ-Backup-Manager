@@ -183,4 +183,4 @@ Release v2.1.0 was built and published using GitHub Actions, including a success
 
 This is an independent, unofficial utility and is not associated with or endorsed by The Indie Stone or Valve. Project Zomboid and Steam/Steam Deck names identify the supported products. The supplied survival-themed artwork is used only for the application icon and browser favicon; the UI heading remains text.
 
-Released under the [MIT License](LICENSE), Copyright (c) 2026 Daniele Besi. See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components and artwork.
+Released under the [MIT License](LICENSE), Copyright (c) 2026 daxbe. See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components and artwork.
