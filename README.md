@@ -39,6 +39,30 @@ PZ Backup Manager creates independent copies of local Sandbox saves and restores
 > [!IMPORTANT]
 > Before creating or restoring backups, exit the current game session and return to the Project Zomboid main menu, or close the game. Do not enter a game session until the operation finishes.
 
+## Screenshots
+
+### Main interface
+
+Create, manage and restore your Project Zomboid
+save backups from a simple interface.
+
+![Main interface](screenshots/dashboard.png)
+
+### Customizable settings
+
+Choose your language, save location and backup directory.
+
+![Application settings](screenshots/settings.png)
+
+### Safety backups
+
+Automatically preserve your current save before restoring
+a previous backup.
+
+![Safety backups](screenshots/safety-backups.png)
+
+---
+
 ## Features
 
 - Italian and English interface, with persistent language preference.
